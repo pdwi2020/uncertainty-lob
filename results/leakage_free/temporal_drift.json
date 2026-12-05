@@ -11,18 +11,18 @@
         1,
         2
       ],
-      "pooling": "concatenate",
+      "pooling": "per-seed time halves: H1 = first half of each seed's test stream, H2 = the second halves",
       "N_total": 95514,
       "H1_n": 47757,
       "H2_n": 47757,
-      "q_hat": 0.819696307182312,
-      "H1_coverage": 0.9000355968758507,
-      "H1_mean_set_size": 1.7547375253889481,
-      "H1_singleton_rate": 0.617605796008962,
-      "H2_coverage": 0.9128295328433528,
-      "H2_mean_set_size": 1.9096258140167934,
-      "H2_singleton_rate": 0.5433130221747597,
-      "drift_shortfall": -0.012829532843352753,
+      "q_hat": 0.81375752389431,
+      "H1_coverage": 0.9000565362145864,
+      "H1_mean_set_size": 1.650731829888812,
+      "H1_singleton_rate": 0.6710429884624244,
+      "H2_coverage": 0.9053541889147141,
+      "H2_mean_set_size": 1.9657013631509517,
+      "H2_singleton_rate": 0.5130975563791695,
+      "drift_shortfall": -0.005354188914714064,
       "note": "shortfall = (1-alpha) - H2_coverage; positive = under-coverage in second half",
       "per_seed": {
         "seed_0": {
@@ -40,7 +40,8 @@
           "H2_coverage": 0.8963502732583705,
           "drift_shortfall": 0.0036497267416295553
         }
-      }
+      },
+      "correction": "Recomputed 2026-12-04: the earlier pooled entry split the concatenated seeds at their joint midpoint (q_hat 0.8197, H2 coverage 0.9128), which is not a time split."
     },
     "lob_sde_none_dt0p05_s0": {
       "N_total": 31838,
