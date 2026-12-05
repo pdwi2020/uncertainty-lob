@@ -1,8 +1,8 @@
 # Microstructure-Grounded Uncertainty for Limit Order Book Forecasting
 
-Code accompanying the paper **"Microstructure-Grounded Uncertainty for Limit
-Order Book Forecasting: A Single-Pass Evidential Model and a Leakage-Free
-Benchmark"** (manuscript submitted to *IEEE Access*).
+Code accompanying the manuscript **"Microstructure-Grounded Uncertainty for
+Limit Order Book Forecasting: A Single-Pass Evidential Model and a Leakage-Free
+Benchmark"**.
 
 > This repository contains the **source code and experiment drivers only**. The
 > manuscript, figures, literature PDFs, trained checkpoints, and the FI-2010 data
@@ -33,7 +33,8 @@ up / stationary / down). The contributions are methodological:
   inference (ACI / AgACI) restoring the coverage lost to temporal drift, and
   LAC / APS / RAPS nonconformity scores. Zero-shot cross-market transfer is
   near-random: tiny-budget temperature scaling recalibrates only by flattening
-  the forecasts, while split conformal keeps 90–97% coverage with near-full sets.
+  the forecasts, while split conformal calibrated on 200 target windows keeps
+  90–97% coverage with near-full sets.
 - **Learned conformal gate (cautionary result).** A compact network mapping
   order-flow microstructure to a nonconformity adjustment on frozen logits
   appears to cut per-regime (Mondrian) miscoverage by up to 90% under the leaky
@@ -169,13 +170,13 @@ The twelve files written after the fold-9 retrains of 2026-11-11 come from
 ## Citation
 
 ```bibtex
-@article{dwivedi2026microstructure,
-  author  = {Dwivedi, Paritosh and Tiwari, Arti},
-  title   = {Microstructure-Grounded Uncertainty for Limit Order Book
-             Forecasting: A Single-Pass Evidential Model and a
-             Leakage-Free Benchmark},
-  journal = {Manuscript submitted to IEEE Access},
-  year    = {2026}
+@unpublished{dwivedi2026microstructure,
+  author = {Dwivedi, Paritosh and Tiwari, Arti},
+  title  = {Microstructure-Grounded Uncertainty for Limit Order Book
+            Forecasting: A Single-Pass Evidential Model and a
+            Leakage-Free Benchmark},
+  note   = {Manuscript},
+  year   = {2026}
 }
 ```
 
