@@ -182,7 +182,7 @@ def build_windows(features: np.ndarray, labels: np.ndarray):
     X, Y = [], []
     for i in range(SEQ_LEN, len(features)):
         X.append(features[i - SEQ_LEN: i])
-        Y.append(labels[i])
+        Y.append(labels[i - 1])   # label at the window's last snapshot, as for FI-2010
     return np.array(X, dtype=np.float32), np.array(Y, dtype=np.int64)
 
 
@@ -258,6 +258,8 @@ def main():
                         help="Number of recent days to process per symbol")
     parser.add_argument("--max-windows", type=int, default=50000,
                         help="Max windows per symbol (0=all)")
+    parser.add_argument("--no-inference", action="store_true",
+                        help="Skip model inference, just save features")
     args = parser.parse_args()
 
     symbols    = [s.strip() for s in args.symbols.split(",")]
@@ -269,8 +271,8 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Device: {device}  Symbols: {symbols}  Days per symbol: {args.days}")
 
-    models = load_baseline_models(ckpt_dir, device)
-    if not models:
+    models = {} if args.no_inference else load_baseline_models(ckpt_dir, device)
+    if not models and not args.no_inference:
         print("No models loaded — check checkpoint paths")
         return
 
@@ -355,7 +357,9 @@ def main():
             out_path = output_dir / f"crypto_{symbol}_{model_name}_k{args.horizon}_logits.pt"
             torch.save({"logits": logits, "labels": torch.from_numpy(Y)}, out_path)
 
-    # Summary
+    # Summary (not with --no-inference, which would overwrite it with an empty one)
+    if not all_results:
+        return
     out_json = output_dir / "crypto_zero_shot_results.json"
     with open(out_json, "w") as f:
         json.dump(all_results, f, indent=2)

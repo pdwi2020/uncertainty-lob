@@ -6,8 +6,9 @@ LOBSTER orderbook file format (10 levels):
   Prices are in dollar × 100 (integer cents).
 
 Labeling:
-  Same protocol as FI-2010: smoothed mid-price comparison over k=10 seconds.
-  Uses adaptive threshold α chosen to avoid >95% stationary dominance.
+  FI-2010 rule: mean mid-price over the next k=10 snapshots against the current mid-price.
+  The threshold starts at FI-2010's 0.002 and is halved while more than 90% of labels are
+  stationary.
 
 Output:
   results/lobster_{ticker}_k{horizon}_logits.pt  — zero-shot baseline logits
@@ -63,11 +64,11 @@ def load_lobster_orderbook(orderbook_path: Path) -> np.ndarray:
 def generate_labels_fi2010(
     features: np.ndarray,
     horizon: int = 10,
-    alpha: float = 2e-4,
+    alpha: float = 2e-3,
 ) -> np.ndarray:
     """Generate 3-class labels using FI-2010 smoothed mid-price protocol (vectorized).
 
-    Smoothed mid: mean of next k snapshots vs previous k snapshots.
+    Smoothed mid: mean of the next k snapshots (t+1..t+k) against the current mid-price.
     Adaptive alpha: if >90% stationary, halve alpha.
     """
     import pandas as pd
@@ -76,8 +77,8 @@ def generate_labels_fi2010(
     mid    = (ask_p1 + bid_p1) / 2.0
     mid_s  = pd.Series(mid)
 
-    # Smoothed future: rolling mean of next k (shift back k, rolling k)
-    future_smooth = mid_s[::-1].rolling(horizon, min_periods=horizon).mean()[::-1].shift(-horizon)
+    # the reversed rolling mean at t covers mid[t..t+k-1]; shifting by one gives mid[t+1..t+k]
+    future_smooth = mid_s[::-1].rolling(horizon, min_periods=horizon).mean()[::-1].shift(-1)
     rel = (future_smooth - mid_s) / (mid_s + 1e-10)
 
     labels = np.where(rel > alpha, 2, np.where(rel < -alpha, 0, 1)).astype(np.int64)
@@ -102,7 +103,7 @@ def build_windows(features: np.ndarray, labels: np.ndarray) -> tuple:
     X, Y = [], []
     for i in range(SEQ_LEN, len(features)):
         X.append(features[i - SEQ_LEN: i])
-        Y.append(labels[i])
+        Y.append(labels[i - 1])   # label at the window's last snapshot, as for FI-2010
     return np.array(X, dtype=np.float32), np.array(Y, dtype=np.int64)
 
 
@@ -256,7 +257,9 @@ def main():
             out_path = output_dir / f"lobster_{ticker}_{model_name}_k{args.horizon}_test_logits.pt"
             torch.save({"logits": logits, "labels": torch.from_numpy(Y)}, out_path)
 
-    # Save summary
+    # Save summary (not with --no-inference, which would overwrite it with an empty one)
+    if not all_results:
+        return
     out_json = output_dir / "lobster_zero_shot_results.json"
     with open(out_json, "w") as f:
         json.dump(all_results, f, indent=2)
